@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>သံဃာ့မှတ်တမ်းစနစ်</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#eef2f6;--card:#fff;--fg:#2d3748;--head:#1a365d;--label:#4a5568;--border:#cbd5e0;--line:#edf2f7;--th:#edf2f7;--even:#f7fafc;--input:#fff;--muted:#718096}
+body.dark-mode{--bg:#111827;--card:#1f2937;--fg:#e5e7eb;--head:#f3f4f6;--label:#d1d5db;--border:#4b5563;--line:#374151;--th:#374151;--even:#263244;--input:#111827;--muted:#9ca3af}
+body{font-family:'Pyidaungsu','Myanmar Text',sans-serif;padding:20px;background:var(--bg);margin:0;color:var(--fg)}
+.container{max-width:1200px;margin:auto}
+.topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px}
+.box{background:var(--card);padding:24px;border-radius:10px;box-shadow:0 4px 10px #0002;margin-bottom:24px}
+h2{margin-top:0;color:var(--head);font-size:20px;border-bottom:2px solid var(--line);padding-bottom:10px}
+button{padding:9px 18px;background:#2b6cb0;color:white;border:0;border-radius:6px;cursor:pointer;font:inherit}
+.theme-btn{border:1px solid var(--border);background:var(--card);color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.field{display:flex;flex-direction:column}
+label{font-size:13px;font-weight:600;margin-bottom:5px;color:var(--label)}
+input{padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--input);color:var(--fg);min-width:0;font:inherit}
+.year-row{margin-bottom:15px;max-width:260px}
+.btn-wrap{margin-top:15px;display:flex;justify-content:flex-end}
+.search-bar{display:flex;gap:10px;align-items:center;margin-bottom:15px;flex-wrap:wrap}
+.table-responsive{overflow-x:auto;max-height:400px}
+table{width:100%;border-collapse:collapse;min-width:1000px;font-size:13px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;color:var(--fg)}
+th{background:var(--th);position:sticky;top:0;color:var(--head)}
+tr:nth-child(even){background:var(--even)}
+.del-btn{background:#e53e3e;padding:4px 8px}
+@media(max-width:760px){body{padding:10px}.box{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="topbar">
+<button class="theme-btn" onclick="setTheme('light')">☀ အဖြူနောက်ခံ</button>
+<button class="theme-btn" onclick="setTheme('dark')">☾ အမဲနောက်ခံ</button>
+</div>
+<div class="box">
+<h2>အချက်အလက် အသစ်ထည့်သွင်းရန်</h2>
+<div class="field year-row"><label>ခုနှစ် :</label><input id="year" placeholder="ဥပမာ - ၁၃၈၄ / 2022"></div>
+<div class="grid">
+<div class="field"><label>စဉ်</label><input id="c1"></div>
+<div class="field"><label>ဘွဲ့တော်</label><input id="c2"></div>
+<div class="field"><label>အသက်</label><input id="c3"></div>
+<div class="field"><label>သိက္ခာ</label><input id="c4"></div>
+<div class="field"><label>အဘအမည်</label><input id="c5"></div>
+<div class="field"><label>အမိအမည်</label><input id="c6"></div>
+<div class="field"><label>ပညာအရည်အချင်း</label><input id="c7"></div>
+<div class="field"><label>ရှင်/ရဟန်းပြုခြင်း ခုနှစ်</label><input id="c8"></div>
+<div class="field"><label>ဥပဇ္ဈာယ်ဆရာ</label><input id="c9"></div>
+<div class="field"><label>သာသနာဝင်မှတ်တမ်း</label><input id="c10"></div>
+<div class="field" style="grid-column:span 2"><label>နေရပ်လိပ်စာ (ရွာ/မြို့/ပြည်နယ်/တိုင်း)</label><input id="c11"></div>
+</div>
+<div class="btn-wrap"><button onclick="saveData()">သိမ်းဆည်းမည်</button></div>
+</div>
+<div class="box">
+<h2>မှတ်တမ်း ပြန်လည်ကြည့်ရှုရန်</h2>
+<div class="search-bar">
+<input id="searchYear" placeholder="ခုနှစ် သို့မဟုတ် ဘွဲ့တော် ရိုက်ထည့်ပါ..." style="width:260px">
+<button onclick="filterData()">ရှာဖွေမည်</button>
+<button onclick="renderTable()" style="background:#718096">အားလုံးပြရန်</button>
+</div>
+<div class="table-responsive">
+<table>
+<thead><tr>
+<th>ခုနှစ်</th><th>စဉ်</th><th>ဘွဲ့တော်</th><th>အသက်</th><th>သိက္ခာ</th><th>အဘအမည်</th><th>အမိအမည်</th><th>ပညာအရည်အချင်း</th><th>ရှင်/ရဟန်းပြုခြင်း</th><th>ဥပဇ္ဈာယ်ဆရာ</th><th>သာသနာဝင်မှတ်တမ်း</th><th>နေရပ်လိပ်စာ</th><th>ဖျက်ရန်</th>
+</tr></thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<script>
+function getRecords(){
+try{return JSON.parse(localStorage.getItem('monkRecords')||'[]')}
+catch(e){return []}
+}
+function setTheme(t){
+document.body.classList.toggle('dark-mode',t==='dark');
+localStorage.setItem('monkRecordsTheme',t);
+}
+function saveData(){
+const year=document.getElementById('year').value.trim();
+const title=document.getElementById('c2').value.trim();
+if(!year||!title){alert('ခုနှစ် နှင့် ဘွဲ့တော် ကို ဖြည့်ပေးပါ။');return}
+const item={id:Date.now(),year};
+for(let i=1;i<=11;i++)item['c'+i]=document.getElementById('c'+i).value.trim();
+const list=getRecords();
+list.unshift(item);
+localStorage.setItem('monkRecords',JSON.stringify(list));
+alert('အချက်အလက် သိမ်းဆည်းပြီးပါပြီ။');
+document.getElementById('year').value='';
+for(let i=1;i<=11;i++)document.getElementById('c'+i).value='';
+renderTable();
+}
+function deleteItem(id){
+if(confirm('ဤမှတ်တမ်းကို ဖျက်ရန် သေချာပါသလား?')){
+localStorage.setItem('monkRecords',JSON.stringify(getRecords().filter(x=>String(x.id)!==String(id))));
+renderTable();
+}
+}
+function esc(v){
+return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function renderTable(keyword=''){
+const body=document.getElementById('tableBody');
+body.innerHTML='';
+const list=getRecords().filter(x=>!keyword||(x.year||'').includes(keyword)||(x.c2||'').includes(keyword));
+if(!list.length){
+body.innerHTML='<tr><td colspan="13" style="text-align:center;padding:20px">မှတ်တမ်း မရှိသေးပါ။</td></tr>';
+return;
+}
+list.forEach(r=>{
+const keys=['year','c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11'];
+const tr=document.createElement('tr');
+tr.innerHTML=keys.map((k,i)=>`<td>${i===0||i===2?'<b>':''}${esc(r[k])}${i===0||i===2?'</b>':''}</td>`).join('')+`<td><button class="del-btn" onclick="deleteItem('${r.id}')">ဖျက်</button></td>`;
+body.appendChild(tr);
+});
+}
+function filterData(){renderTable(document.getElementById('searchYear').value.trim())}
+window.onload=()=>{
+let t=localStorage.getItem('monkRecordsTheme')||'light';
+setTheme(t);
+renderTable();
+};
+</script>
+</body>
+</html>
