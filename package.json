@@ -1,0 +1,25 @@
+
+{
+  "name": "monk-records-windows",
+  "version": "1.0.0",
+  "description": "Windows Offline Monk Records Management System",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.monkrecords.app",
+    "productName": "Monk Records",
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
