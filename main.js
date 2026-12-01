@@ -70,7 +70,35 @@ ipcMain.handle('backup:export', async () => {
 
   return true;
 });
+ipcMain.handle('backup:import', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Restore Monk Records',
+    filters: [{ name: 'JSON Backup', extensions: ['json'] }],
+    properties: ['openFile']
+  });
 
+  if (result.canceled || !result.filePaths.length) return false;
+
+  const records = JSON.parse(
+    require('fs').readFileSync(result.filePaths[0], 'utf8')
+  );
+
+  if (!Array.isArray(records)) {
+    throw new Error('Invalid backup file');
+  }
+
+  db.prepare('DELETE FROM records').run();
+
+  const insert = db.prepare('INSERT INTO records (data) VALUES (?)');
+  const restore = db.transaction(items => {
+    for (const record of items) {
+      insert.run(JSON.stringify(record));
+    }
+  });
+
+  restore(records);
+  return true;
+});
 app.whenReady().then(() => {
   createDatabase();
   createWindow();
